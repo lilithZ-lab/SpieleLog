@@ -65,7 +65,12 @@ export function gemeinsamerTitel(titel) {
 // Haeufigste erkannte Plattform in mehreren Angeboten
 function haeufigstePlattform(treffer) {
   const zaehler = {};
-  for (const t of treffer) { const p = erkennePlattform(`${t.titel} ${t.kategorie || ''}`); if (p) zaehler[p] = (zaehler[p] || 0) + 1; }
+  for (const t of treffer) {
+    // eBay-Kategorie "PC- & Videospiele" sagt nichts ueber die Plattform
+    const kategorie = (t.kategorie || '').replace(/pc-\s*&\s*videospiele/gi, '');
+    const p = erkennePlattform(`${t.titel} ${kategorie}`);
+    if (p) zaehler[p] = (zaehler[p] || 0) + 1;
+  }
   return Object.entries(zaehler).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
 }
 
