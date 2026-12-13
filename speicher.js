@@ -36,6 +36,7 @@ function bereinige(e) {
   return {
     id: String(e.id || 'e' + Date.now() + Math.random().toString(36).slice(2, 7)),
     rawgId: Number.isInteger(e.rawgId) ? e.rawgId : null,
+    liste: e.liste === 'wunsch' ? 'wunsch' : 'sammlung',
     titel: e.titel.trim(),
     jahr: Number.isInteger(e.jahr) ? e.jahr : null,
     genre: typeof e.genre === 'string' ? e.genre : '',
@@ -44,8 +45,10 @@ function bereinige(e) {
     bild: typeof e.bild === 'string' && e.bild.startsWith('https://') ? e.bild : '',
     farben: Array.isArray(e.farben) ? e.farben.slice(0, 2).map(String) : null,
     art: e.art in ARTEN ? e.art : 'physisch',
+    edition: typeof e.edition === 'string' ? e.edition : '',
+    barcode: typeof e.barcode === 'string' ? e.barcode.replace(/\D/g, '') : '',
     status: e.status in STATUS ? e.status : 'offen',
-    rating: Math.max(0, Math.min(5, Math.round(Number(e.rating) || 0))),
+    rating: Math.max(0, Math.min(5, Math.round((Number(e.rating) || 0) * 2) / 2)),
     notiz: typeof e.notiz === 'string' ? e.notiz : '',
     hinzu: Number(e.hinzu) || Date.now()
   };

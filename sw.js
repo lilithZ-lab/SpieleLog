@@ -1,10 +1,10 @@
 // Service Worker: haelt die App offline verfuegbar und speichert Cover-Bilder zwischen.
 // Bei jeder Aenderung an App-Dateien VERSION erhoehen, damit Handys die neue Fassung laden.
-const VERSION = 'spielelog-v2';
+const VERSION = 'spielelog-v12';
 const BILDER = 'spielelog-bilder';
 const SHELL = [
   './', './index.html', './style.css',
-  './app.js', './rawg.js', './speicher.js', './import.js',
+  './app.js', './rawg.js', './speicher.js', './import.js', './barcode.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'
 ];
 

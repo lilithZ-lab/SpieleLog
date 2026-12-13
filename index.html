@@ -20,13 +20,16 @@
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
       </button>
     </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
     <div class="statistik" id="statistik"></div>
+    <div class="erinnerung" id="erinnerung" hidden></div>
   </header>
   <div class="werkzeug">
     <input class="suchfeld" id="suche" type="search" placeholder="In meiner Sammlung suchen" autocomplete="off">
     <div class="reihe">
       <label>Gruppieren<select id="gruppe"><option value="plattform">Konsole</option><option value="genre">Genre</option><option value="status">Status</option><option value="art">Art</option><option value="keine">Keine</option></select></label>
       <label>Sortieren<select id="sortierung"><option value="name">Name</option><option value="rating">Bewertung</option><option value="status">Status</option><option value="genre">Genre</option><option value="art">Art</option><option value="neu">Zuletzt hinzugefügt</option></select></label>
+      <label>Ansicht<select id="ansicht"><option value="raster">Cover</option><option value="liste">Liste</option><option value="kompakt">Kompakt</option></select></label>
     </div>
     <div class="chips" id="filter"></div>
   </div>

@@ -53,6 +53,21 @@ Einstellungen → **Importieren** → CSV- oder JSON-Datei wählen.
 - Mit RAWG-Schlüssel ergänzt die App danach automatisch Cover, Genre und Jahr.
 - Ein Backup aus dem Prototyp kannst du unter „Text einfügen statt Datei“ einfügen.
 
+## Barcode-Erkennung einrichten (optional, kostenlos)
+
+Scannen und „Hast du schon“ funktionieren ohne Einrichtung. Damit die App neue Spiele am Barcode
+erkennt, braucht sie einen kleinen Vermittler, weil die Barcode-Datenbank UPCitemdb keine Abfragen
+direkt aus fremden Web-Apps erlaubt.
+
+1. Kostenloses Konto auf [dash.cloudflare.com](https://dash.cloudflare.com) anlegen.
+2. **Workers & Pages** → **Erstellen** → **Hello World**-Vorlage → Namen vergeben, z. B. `spielelog-barcode` → **Bereitstellen**.
+3. **Code bearbeiten**, den gesamten Inhalt durch `cloudflare-worker.js` ersetzen → **Bereitstellen**.
+4. Die Adresse des Workers (`https://spielelog-barcode.<name>.workers.dev`) in der App unter
+   Einstellungen → Barcode-Erkennung eintragen und prüfen.
+
+Grenzen: 100 Abfragen pro Tag; neuere europäische Spiele kennt die Datenbank oft nicht.
+Die App merkt sich jeden gescannten Barcode trotzdem am Spiel.
+
 ## Lokal testen (am PC)
 
 ```powershell
@@ -73,6 +88,8 @@ Nach einer Änderung an den App-Dateien in `sw.js` die Zeile `const VERSION = 's
 | `style.css` | Aussehen, Hell- und Dunkelmodus |
 | `app.js` | Oberfläche: Liste, Formulare, Einstellungen, Import-Ablauf |
 | `rawg.js` | Abfrage der Spieledatenbank RAWG |
+| `barcode.js` | Barcode per Kamera lesen, Abfrage des Vermittlers, Titel bereinigen |
+| `cloudflare-worker.js` | Code für den Barcode-Vermittler bei Cloudflare (läuft nicht in der App) |
 | `import.js` | Einlesen von CSV/JSON und Übersetzen der Werte |
 | `speicher.js` | Speichern auf dem Gerät, Prüfen von Backups |
 | `sw.js` | Service Worker für Offline-Betrieb und Cover-Zwischenspeicher |

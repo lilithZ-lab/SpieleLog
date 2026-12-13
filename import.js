@@ -8,7 +8,7 @@ export const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(
 
 export const FELDER = {
   titel: 'Titel', plattform: 'Plattform', status: 'Status', rating: 'Bewertung',
-  art: 'Art (physisch/digital)', genre: 'Genre', jahr: 'Jahr', notiz: 'Notizen'
+  art: 'Art (physisch/digital)', edition: 'Edition', genre: 'Genre', jahr: 'Jahr', notiz: 'Notizen'
 };
 
 // Spaltennamen, an denen die Zuordnung erraten wird (deutsch und englisch)
@@ -18,6 +18,7 @@ const HINWEISE = {
   status: ['status', 'state', 'progress', 'fortschritt', 'completion', 'completion status', 'play status'],
   rating: ['rating', 'bewertung', 'score', 'wertung', 'stars', 'sterne', 'my rating', 'user rating'],
   art: ['art', 'format', 'ownership', 'typ', 'type', 'medium', 'media', 'copy', 'edition type'],
+  edition: ['edition', 'ausgabe', 'version', 'variante', 'variant'],
   genre: ['genre', 'genres', 'kategorie', 'category'],
   jahr: ['jahr', 'year', 'release', 'released', 'release date', 'release year', 'erscheinungsjahr', 'erscheinungsdatum'],
   notiz: ['notiz', 'notizen', 'notes', 'note', 'kommentar', 'comment', 'comments', 'review']
@@ -33,6 +34,12 @@ const PLATTFORM_ALIAS = {
   ds: 'DS', nds: 'DS', nintendods: 'DS', gba: 'GBA', gameboyadvance: 'GBA', gbc: 'GBC', gameboycolor: 'GBC', gameboy: 'Game Boy', gb: 'Game Boy',
   xboxseriesx: 'Xbox Series', xboxseriess: 'Xbox Series', xboxseriesxs: 'Xbox Series', xboxseries: 'Xbox Series', xsx: 'Xbox Series',
   xboxone: 'Xbox One', xbone: 'Xbox One', xb1: 'Xbox One', xbox360: 'Xbox 360', x360: 'Xbox 360', xbox: 'Xbox',
+  dreamcast: 'Dreamcast', dc: 'Dreamcast', saturn: 'Saturn', segasaturn: 'Saturn', megadrive: 'Mega Drive', segamegadrive: 'Mega Drive',
+  genesis: 'Mega Drive', segagenesis: 'Mega Drive', md: 'Mega Drive', megacd: 'Mega-CD', segacd: 'Mega-CD', sega32x: 'Sega 32X', '32x': 'Sega 32X',
+  mastersystem: 'Master System', segamastersystem: 'Master System', sms: 'Master System', gamegear: 'Game Gear', gg: 'Game Gear',
+  neogeo: 'Neo Geo', '3do': '3DO', jaguar: 'Atari Jaguar', atarijaguar: 'Atari Jaguar', lynx: 'Atari Lynx', atarilynx: 'Atari Lynx',
+  atari2600: 'Atari 2600', atari5200: 'Atari 5200', atari7800: 'Atari 7800', atarist: 'Atari ST',
+  amiga: 'Amiga / C64', c64: 'Amiga / C64', commodore64: 'Amiga / C64', commodore: 'Amiga / C64',
   pc: 'PC', windows: 'PC', steam: 'PC', epic: 'PC', gog: 'PC', mac: 'Mac', macos: 'Mac'
 };
 
@@ -61,7 +68,7 @@ function artNorm(roh) {
 function bewertungRoh(s) {
   if (!s) return 0;
   const sterne = (s.match(/★/g) || []).length;
-  if (sterne) return sterne;
+  if (sterne) return sterne + (/½/.test(s) ? 0.5 : 0);
   const n = parseFloat(String(s).replace(',', '.'));
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
@@ -156,8 +163,9 @@ export function zeilenZuEintraegen(zeilen, zuordnung, standardPlattform) {
       bild: '',
       farben: null,
       art: artNorm(wert(r, 'art')),
+      edition: wert(r, 'edition'),
       status: statusNorm(wert(r, 'status')),
-      rating: Math.max(0, Math.min(5, Math.round(bewertungRoh(wert(r, 'rating')) / teiler))),
+      rating: Math.max(0, Math.min(5, Math.round(bewertungRoh(wert(r, 'rating')) / teiler * 2) / 2)),
       notiz: wert(r, 'notiz'),
       hinzu: jetzt - i
     };
