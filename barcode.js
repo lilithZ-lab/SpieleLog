@@ -35,12 +35,38 @@ export function saeubereTitel(roh) {
   let t = String(roh || '').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ');
   t = t.split(/\s[-–|]\s|\s\|\s/)[0];
   t = t.replace(/\sby\s.*$/i, '');
-  t = t.replace(/\b(boxed|cib|ovp|sealed|complete|komplett|condition|brand new|pre-?owned|used|gebraucht|neuwertig|pal|ntsc)\b.*$/i, '');
-  // Plattform- und Herstellernamen am Ende entfernen, z. B. "… Nintendo Wii"
-  const ende = new RegExp(`(^|\\s)(${ALLE_MUSTER}|nintendo|sony|microsoft|sega|game|spiel)\\s*$`, 'i');
-  let vorher;
-  do { vorher = t; t = t.trim().replace(/[\s,;:/-]+$/, '').replace(ende, ''); } while (t !== vorher);
+  // Ab Zustands- und Verkaufswoertern abschneiden (nicht am Anfang, z. B. "Game of Thrones")
+  t = t.replace(/\s(boxed|cib|ovp|sealed|complete|komplett|vollständig|condition|brand new|pre-?owned|used|gebraucht|neuwertig|neu|new|pal|ntsc|anleitung|zustand|spiel|spiele|game|videospiel|deutsch|deutsche|versand|sammlung|rar|selten)\b.*$/i, '');
+  // Ab dem ersten Plattform- oder Herstellernamen abschneiden, z. B. "The Quarry PS4 …"
+  const plattform = new RegExp(`\\s(${ALLE_MUSTER}|nintendo|sony|microsoft|sega)(?![a-z0-9]).*$`, 'i');
+  t = t.replace(plattform, '');
+  // Plattform am Anfang entfernen, z. B. "PS4 The Quarry"; Wii und DS bleiben (Wii Sports, DS Lite …)
+  t = t.replace(/^(playstation ?[1-5]|ps[1-5]|xbox( one| 360| series [xs])?|nintendo switch|switch|pc)\s+/i, '');
+  t = t.replace(/[\s,;:/-]+$/, '');
   return t.replace(/\s+/g, ' ').trim();
+}
+
+/** Leitet aus mehreren Angebotstiteln den Spieltitel ab: die Woerter, die in den meisten Angeboten vorkommen. */
+export function gemeinsamerTitel(titel) {
+  const saubere = titel.map(saeubereTitel).filter(Boolean);
+  if (saubere.length < 3) return saubere[0] || '';
+  const woerter = t => t.toLowerCase().split(/\s+/).map(w => w.replace(/[^a-z0-9äöüß]/g, '')).filter(Boolean);
+  const mengen = saubere.map(t => new Set(woerter(t)));
+  const anteil = w => mengen.filter(m => m.has(w)).length / mengen.length;
+  // Haeufige Woerter zaehlen positiv, seltene (z. B. "Anleitung", "Top") negativ
+  let bester = '', besteWertung = -Infinity;
+  for (const t of saubere) {
+    const wertung = woerter(t).reduce((s, w) => s + anteil(w) - 0.5, 0);
+    if (wertung > besteWertung || (wertung === besteWertung && t.length < bester.length)) { bester = t; besteWertung = wertung; }
+  }
+  return bester;
+}
+
+// Haeufigste erkannte Plattform in mehreren Angeboten
+function haeufigstePlattform(treffer) {
+  const zaehler = {};
+  for (const t of treffer) { const p = erkennePlattform(`${t.titel} ${t.kategorie || ''}`); if (p) zaehler[p] = (zaehler[p] || 0) + 1; }
+  return Object.entries(zaehler).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
 }
 
 /** true, wenn das Geraet Barcodes per Kamera lesen kann (Chrome auf Android). */
@@ -120,7 +146,7 @@ export async function sucheBarcode(code, dienst, signal) {
   if (antwort.status === 429) throw new Error('Das Tageslimit für Barcode-Abfragen ist erreicht (100 pro Tag).');
   if (!antwort.ok) throw new Error(`Der Barcode-Dienst meldet Fehler ${antwort.status}.`);
   const daten = await antwort.json();
-  const t = (daten.treffer || []).find(x => x.titel);
-  if (!t) return null;
-  return { titel: saeubereTitel(t.titel), plattform: erkennePlattform(`${t.titel} ${t.kategorie || ''}`), roh: t.titel };
+  const treffer = (daten.treffer || []).filter(x => x.titel);
+  if (!treffer.length) return null;
+  return { titel: gemeinsamerTitel(treffer.map(x => x.titel)), plattform: haeufigstePlattform(treffer), roh: treffer[0].titel };
 }

@@ -272,7 +272,46 @@ const SUCHSORTEN = {
   alt: ['Jahr (älteste zuerst)', (a, b) => (a.erschienen || '9999').localeCompare(b.erschienen || '9999') || a.rang - b.rang]
 };
 const suchSortierung = () => SUCHSORTEN[einst.suchSortierung] ? einst.suchSortierung : 'beliebt';
-function sortiereTreffer() { letzteTreffer.sort(SUCHSORTEN[suchSortierung()][1]); }
+
+// Titelvergleich: Kleinschreibung, ohne Sonderzeichen, roemische Zahlen als Ziffern
+const ROEMISCH = { ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8', ix: '9' };
+const titelWoerter = s => norm(s).split(/[^a-z0-9]+/).filter(Boolean).map(w => ROEMISCH[w] || w);
+const titelNorm = s => titelWoerter(s).join('');
+const titelZahlen = s => titelWoerter(s).filter(w => /^\d+$/.test(w)).join(',');
+function bigramme(s) {
+  const m = new Map();
+  for (let i = 0; i < s.length - 1; i++) { const b = s.slice(i, i + 2); m.set(b, (m.get(b) || 0) + 1); }
+  return m;
+}
+// Aehnlichkeit 0..1 zwischen Suchbegriff und Titel; Titel mit Untertitel ("Name: Zusatz") zaehlen als fast gleich
+function aehnlichkeit(begriff, titel) {
+  const a = titelNorm(begriff), b = titelNorm(titel);
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  let wert = 0;
+  if (a.length > 1 && b.length > 1) {
+    const A = bigramme(a), B = bigramme(b);
+    let gemeinsam = 0;
+    for (const [k, n] of A) gemeinsam += Math.min(n, B.get(k) || 0);
+    wert = 2 * gemeinsam / (a.length + b.length - 2);
+  }
+  // Andere Teilnummer (Tycoon 3 statt 2) ist ein anderes Spiel
+  const haupttitel = titel.split(/\s[-–]\s|:/)[0];
+  if (titelZahlen(begriff) !== titelZahlen(haupttitel)) wert *= 0.6;
+  if (titelNorm(haupttitel) === a) wert = Math.max(wert, 0.9);
+  return wert;
+}
+// Treffer, die zu 75 % oder mehr dem eingegebenen Titel entsprechen, kommen vor die gewaehlte Sortierung
+function sortiereTreffer() {
+  const begriff = $('dbSuche')?.value.trim() || '';
+  for (const t of letzteTreffer) t.passung = aehnlichkeit(begriff, t.titel);
+  const sorte = SUCHSORTEN[suchSortierung()][1];
+  letzteTreffer.sort((a, b) => {
+    const ga = a.passung >= 0.75, gb = b.passung >= 0.75;
+    if (ga !== gb) return ga ? -1 : 1;
+    return (ga ? b.passung - a.passung : 0) || sorte(a, b);
+  });
+}
 
 function suchEingabe() {
   clearTimeout(suchTimer); suchAbbruch?.abort();
